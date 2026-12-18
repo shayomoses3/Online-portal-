@@ -42,27 +42,8 @@ app.get("/portal", (req, res) => {
     t: req.query.t || ""
   };
 
-  const safeClient = escapeHTML(JSON.stringify(client));
-
-  res.send(`
-    <!DOCTYPE html>
-    <html lang="sw">
-    <head>
-      <meta charset="UTF-8">
-      <meta name="viewport"
-        content="width=device-width, initial-scale=1">
-      <title>ONLINE PORTAL</title>
-    </head>
-    <body>
-      <h2>ONLINE PORTAL</h2>
-      <p>Portal imepokea ombi la muunganisho.</p>
-      <p>Hatua inayofuata ni kuchagua kifurushi.</p>
-      <script type="application/json" id="omada-data">${safeClient}</script>
-    </body>
-    </html>
-  `);
+  res.sendFile(__dirname + "/public/index.html");
 });
-
 app.listen(PORT, () => {
   console.log(`ONLINE PORTAL running on port ${PORT}`);
 });
