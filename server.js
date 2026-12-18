@@ -21,12 +21,38 @@ app.get("/health", (req, res) => {
 
 // Omada External Portal
 app.get("/portal", (req, res) => {
-  res.sendFile(path.join(__dirname, "public", "index.html"), (err) => {
-    if (err) {
-      console.error("Portal file error:", err);
-      res.status(500).send("ONLINE PORTAL: HTML file not found.");
-    }
+  const client = {
+    clientMac: req.query.clientMac || "",
+    clientIp: req.query.clientIp || "",
+    apMac: req.query.apMac || "",
+    gatewayMac: req.query.gatewayMac || "",
+    ssidName: req.query.ssidName || "",
+    radioId: req.query.radioId || "",
+    site: req.query.site || "",
+    redirectUrl: req.query.redirectUrl || "",
+    vid: req.query.vid || "",
+    t: req.query.t || ""
+  };
+
+  console.log("Omada Portal Request:", {
+    clientMacReceived: Boolean(client.clientMac),
+    clientIpReceived: Boolean(client.clientIp),
+    apMacReceived: Boolean(client.apMac),
+    ssidNameReceived: Boolean(client.ssidName),
+    siteReceived: Boolean(client.site)
   });
+
+  res.sendFile(
+    path.join(__dirname, "public", "index.html"),
+    (err) => {
+      if (err) {
+        console.error("Portal file error:", err);
+        if (!res.headersSent) {
+          res.status(500).send("ONLINE PORTAL: HTML file not found.");
+        }
+      }
+    }
+  );
 });
 
 app.listen(PORT, () => {
