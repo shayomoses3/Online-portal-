@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="sw">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ONLINE PORTAL</title>
+<style>
+:root{--navy:#082b55;--blue:#0878df;--teal:#00a987;--bg:#eef4fb}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:#102b4e}
+header{background:linear-gradient(130deg,#06244b,#0877c9);color:white;text-align:center;padding:30px 18px 26px;border-bottom:7px solid #14cbb0}
+header .wifi{font-size:44px}header h1{margin:7px 0;font-size:30px;letter-spacing:1px}header p{margin:0;opacity:.9}
+main{max-width:680px;margin:20px auto;padding:0 14px}.card{background:white;border-radius:18px;padding:20px;margin:15px 0;box-shadow:0 6px 20px #16375b18}
+h2{font-size:20px;margin:0 0 8px}.muted{color:#60738b;font-size:14px;line-height:1.5}
+input,select,button{font:inherit}input,select{width:100%;padding:14px;border:1px solid #bdcadd;border-radius:11px;margin:8px 0;color:#123}
+button{border:0;border-radius:11px;padding:14px 18px;font-weight:bold;cursor:pointer}
+.primary{background:var(--blue);color:white}.green{background:var(--teal);color:white;width:100%;margin-top:10px}
+.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}
+.providers{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.provider{background:#f2f6fc;border:1px solid #c9d7e8;color:#16385e;padding:11px;border-radius:10px;flex:1;min-width:100px}.provider.active{outline:2px solid var(--teal);background:#eafff8}
+.plan{display:flex;justify-content:space-between;align-items:center;border:1px solid #d8e2ef;border-radius:11px;padding:13px;margin:8px 0;cursor:pointer}.plan.active{border:2px solid var(--teal);background:#effff9}
+.notice{background:#fff7df;border-left:4px solid #e3a321;padding:12px;border-radius:8px;font-size:13px;line-height:1.5}
+#result{display:none;background:#e9fff6;border:1px solid #9ddfc7;padding:14px;border-radius:12px;margin-top:12px;line-height:1.5}
+footer{text-align:center;color:#6d7f94;padding:18px;font-size:13px}
+@media(max-width:420px){header h1{font-size:25px}.row{display:block}}
+</style>
+</head>
+<body>
+<header><div class="wifi">◉</div><h1>ONLINE PORTAL</h1><p>Unganisha Dunia, Popote</p></header>
+<main>
+<section class="card">
+<h2>🎟️ Ingia kwa Vocha</h2><p class="muted">Tumia vocha uliyonunua ili kuingia kwenye Wi‑Fi.</p>
+<input id="voucher" placeholder="Weka namba ya vocha (mfano 123)">
+<button class="primary" onclick="voucherLogin()">INGIA KWA VOCHA</button>
+</section>
+<div style="text-align:center;color:#8294aa;font-weight:bold">AU</div>
+<section class="card">
+<h2>📱 Lipa kwa simu</h2><p class="muted">Chagua mtandao wa malipo na kifurushi unachotaka.</p>
+<div class="providers">
+<button class="provider active" data-provider="M-Pesa" onclick="provider(this)">M-Pesa</button>
+<button class="provider" data-provider="Airtel Money" onclick="provider(this)">Airtel Money</button>
+<button class="provider" data-provider="Mixx by Yas" onclick="provider(this)">Mixx by Yas</button>
+</div>
+<label for="phone" class="muted">Namba ya simu ya kulipia</label>
+<input id="phone" inputmode="tel" placeholder="07XXXXXXXX">
+<p class="muted"><b>Chagua kifurushi</b></p>
+<div class="plan active" data-name="Saa 1" data-price="300" onclick="plan(this)"><span>◉ Saa 1</span><b>TSh 300</b></div>
+<div class="plan" data-name="Saa 2" data-price="400" onclick="plan(this)"><span>◯ Saa 2</span><b>TSh 400</b></div>
+<div class="plan" data-name="Saa 6" data-price="800" onclick="plan(this)"><span>◯ Saa 6</span><b>TSh 800</b></div>
+<div class="plan" data-name="Saa 12" data-price="1000" onclick="plan(this)"><span>◯ Saa 12</span><b>TSh 1,000</b></div>
+<div class="plan" data-name="Saa 20" data-price="1300" onclick="plan(this)"><span>◯ Saa 20</span><b>TSh 1,300</b></div>
+<button class="green" onclick="payDemo()">ENDELEA</button>
+<div id="result" role="status"></div>
+</section>
+<div class="notice"><b>Taarifa:</b> Malipo halisi bado hayajathibitishwa. Thibitisha malipo upate huduma zetu za Wi-Fi kwa urahisi. Kama kuna changamoto wasiliana nasi kwa ujumbe mfupi au sauti kwa namba 0702696712. KARIBU....</div>
+</main>
+<footer>ONLINE PORTAL • Wi‑Fi ya haraka • Salama • Rahisi</footer>
+<script>
+let selectedProvider='M-Pesa', selectedPlan='Saa 1', selectedPrice='300';
+function provider(el){document.querySelectorAll('.provider').forEach(x=>x.classList.remove('active'));el.classList.add('active');selectedProvider=el.dataset.provider}
+function plan(el){document.querySelectorAll('.plan').forEach(x=>x.classList.remove('active'));el.classList.add('active');selectedPlan=el.dataset.name;selectedPrice=el.dataset.price}
+function voucherLogin(){let v=document.getElementById('voucher').value.trim();let r=document.getElementById('result');r.style.display='block';r.textContent=v?'Vocha '+v+' limepokelewa. Mfumo utahitaji kulithibitisha kupitia Omada.':'Tafadhali andika namba ya vocha.'}
+function payDemo(){let p=document.getElementById('phone').value.trim();let r=document.getElementById('result');r.style.display='block';if(!/^0[67]\d{8}$/.test(p)){r.textContent='Tafadhali weka namba ya simu ya Tanzania yenye tarakimu 10, mfano 07XXXXXXXX.';return}r.textContent='Ombi la mfano: '+selectedPlan+' (TSh '+Number(selectedPrice).toLocaleString('en-US')+') kupitia '+selectedProvider+' kwa namba '+p+'. Hakuna pesa iliyokatwa na Wi‑Fi haijafunguliwa.'}
+</script>
+</body></html>
