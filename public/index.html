@@ -57,7 +57,7 @@ footer{text-align:center;color:#6d7f94;padding:18px;font-size:13px}
 let selectedProvider='M-Pesa', selectedPlan='Saa 1', selectedPrice='300';
 function provider(el){document.querySelectorAll('.provider').forEach(x=>x.classList.remove('active'));el.classList.add('active');selectedProvider=el.dataset.provider}
 function plan(el){document.querySelectorAll('.plan').forEach(x=>x.classList.remove('active'));el.classList.add('active');selectedPlan=el.dataset.name;selectedPrice=el.dataset.price}
-function voucherLogin(){let v=document.getElementById('voucher').value.trim();let r=document.getElementById('result');r.style.display='block';r.textContent=v?'Vocha '+v+' limepokelewa. Mfumo utahitaji kulithibitisha kupitia Omada.':'Tafadhali andika namba ya vocha.'}
+function voucherLogin(){let v=document.getElementById('voucher').value.trim();let r=document.getElementById('result');r.style.display='block';r.textContent=v?'ombi la Vocha '+v+' limepokelewa. Mfumo utahitaji kulithibitisha kupitia Omada.':'Tafadhali andika namba ya vocha.'}
 function payDemo(){let p=document.getElementById('phone').value.trim();let r=document.getElementById('result');r.style.display='block';if(!/^0[67]\d{8}$/.test(p)){r.textContent='Tafadhali weka namba ya simu ya Tanzania yenye tarakimu 10, mfano 07XXXXXXXX.';return}r.textContent='Ombi lako : '+selectedPlan+' (TSh '+Number(selectedPrice).toLocaleString('en-US')+') kupitia '+selectedProvider+' kwa namba '+p+'. kwa sasa Hakuna pesa iliyokatwa na Wi‑Fi haijafunguliwa.'}
 </script>
 </body></html>
