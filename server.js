@@ -1,3 +1,4 @@
+
 const express = require("express");
 const path = require("path");
 const crypto = require("crypto");
@@ -7,7 +8,34 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL
+  connectionString: process.env.DATABASE_URL,
+  ssl: process.env.DATABASE_URL
+    ? { rejectUnauthorized: false }
+    : false
+});
+
+// CORS - kuruhusu Hoppscotch
+app.use((req, res, next) => {
+  const origin = req.headers.origin;
+
+  if (origin === "https://hoppscotch.io") {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Vary", "Origin");
+    res.setHeader(
+      "Access-Control-Allow-Methods",
+      "GET, POST, OPTIONS"
+    );
+    res.setHeader(
+      "Access-Control-Allow-Headers",
+      "Content-Type, x-admin-key"
+    );
+  }
+
+  if (req.method === "OPTIONS") {
+    return res.sendStatus(204);
+  }
+
+  next();
 });
 
 app.use(express.json());
@@ -31,19 +59,29 @@ async function initializeDatabase() {
       redeemed_at TIMESTAMPTZ
     )
   `);
+
   console.log("ONLINE PORTAL database ready.");
 }
 
+// Ukurasa wa mwanzo
 app.get("/", (req, res) => {
   res.send("ONLINE PORTAL Backend is running.");
 });
 
+// Kuhakiki database
 app.get("/health", async (req, res) => {
   try {
     await pool.query("SELECT 1");
-    res.json({ status: "OK", database: "connected" });
+    res.json({
+      status: "OK",
+      database: "connected"
+    });
   } catch (err) {
-    res.status(500).json({ status: "ERROR", database: "disconnected" });
+    console.error("Health error:", err);
+    res.status(500).json({
+      status: "ERROR",
+      database: "disconnected"
+    });
   }
 });
 
@@ -52,19 +90,28 @@ app.post("/api/vouchers/create", async (req, res) => {
   const suppliedKey = req.headers["x-admin-key"];
   const adminKey = process.env.ADMIN_API_KEY;
 
-  if (!adminKey || !suppliedKey ||
-      suppliedKey !== adminKey) {
-    return res.status(401).json({ error: "Unauthorized" });
+  if (!adminKey || !suppliedKey || suppliedKey !== adminKey) {
+    return res.status(401).json({
+      error: "Unauthorized"
+    });
   }
 
   const duration = Number(req.body.duration_minutes);
 
-  if (!Number.isInteger(duration) || duration < 1 || duration > 10080) {
-    return res.status(400).json({ error: "Invalid duration" });
+  if (
+    !Number.isInteger(duration) ||
+    duration < 1 ||
+    duration > 10080
+  ) {
+    return res.status(400).json({
+      error: "Invalid duration"
+    });
   }
 
   try {
-    const code = crypto.randomBytes(5).toString("hex").toUpperCase();
+    const code = crypto.randomBytes(5)
+      .toString("hex")
+      .toUpperCase();
 
     await pool.query(
       `INSERT INTO vouchers (code_hash, duration_minutes)
@@ -79,7 +126,10 @@ app.post("/api/vouchers/create", async (req, res) => {
     });
   } catch (err) {
     console.error("Voucher creation error:", err);
-    res.status(500).json({ error: "Could not create voucher" });
+
+    res.status(500).json({
+      error: "Could not create voucher"
+    });
   }
 });
 
@@ -88,7 +138,10 @@ app.post("/api/voucher/validate", async (req, res) => {
   const code = String(req.body.voucher || "").trim();
 
   if (!code) {
-    return res.status(400).json({ valid: false, message: "Weka vocha." });
+    return res.status(400).json({
+      valid: false,
+      message: "Weka vocha."
+    });
   }
 
   try {
@@ -112,7 +165,11 @@ app.post("/api/voucher/validate", async (req, res) => {
     });
   } catch (err) {
     console.error("Voucher validation error:", err);
-    res.status(500).json({ valid: false, message: "Hitilafu ya mfumo." });
+
+    res.status(500).json({
+      valid: false,
+      message: "Hitilafu ya mfumo."
+    });
   }
 });
 
@@ -126,9 +183,12 @@ app.get("/portal", (req, res) => {
     siteReceived: Boolean(req.query.site)
   });
 
-  res.sendFile(path.join(__dirname, "public", "index.html"));
+  res.sendFile(
+    path.join(__dirname, "public", "index.html")
+  );
 });
 
+// Kuanzisha server
 initializeDatabase()
   .then(() => {
     app.listen(PORT, () => {
