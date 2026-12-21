@@ -45,6 +45,7 @@ footer{text-align:center;color:#6d7f94;padding:18px;font-size:13px}
 </header>
 
 <main>
+
 <section class="card">
 <h2>🎟️ Ingia kwa Vocha</h2>
 <p class="muted">Tumia vocha uliyonunua ili kuingia kwenye Wi-Fi.</p>
@@ -54,6 +55,8 @@ footer{text-align:center;color:#6d7f94;padding:18px;font-size:13px}
 <button id="voucherButton" class="primary" onclick="voucherLogin()">
 INGIA KWA VOCHA
 </button>
+
+<div id="result" role="status" aria-live="polite"></div>
 </section>
 
 <div style="text-align:center;color:#8294aa;font-weight:bold">AU</div>
@@ -76,22 +79,24 @@ INGIA KWA VOCHA
 <div class="plan active" data-name="Saa 1" data-price="300" onclick="plan(this)">
 <span>◉ Saa 1</span><b>TSh 300</b>
 </div>
+
 <div class="plan" data-name="Saa 2" data-price="400" onclick="plan(this)">
 <span>◯ Saa 2</span><b>TSh 400</b>
 </div>
+
 <div class="plan" data-name="Saa 6" data-price="800" onclick="plan(this)">
 <span>◯ Saa 6</span><b>TSh 800</b>
 </div>
+
 <div class="plan" data-name="Saa 12" data-price="1000" onclick="plan(this)">
 <span>◯ Saa 12</span><b>TSh 1,000</b>
 </div>
+
 <div class="plan" data-name="Saa 20" data-price="1300" onclick="plan(this)">
 <span>◯ Saa 20</span><b>TSh 1,300</b>
 </div>
 
 <button class="green" onclick="payDemo()">ENDELEA</button>
-
-<div id="result" role="status" aria-live="polite"></div>
 </section>
 
 <div class="notice">
@@ -100,6 +105,7 @@ Thibitisha malipo upate huduma zetu za Wi-Fi kwa urahisi.
 Kama kuna changamoto wasiliana nasi kwa ujumbe mfupi au sauti
 kwa namba 0702696712. KARIBU....
 </div>
+
 </main>
 
 <footer>ONLINE PORTAL • Wi-Fi ya haraka • Salama • Rahisi</footer>
