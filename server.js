@@ -21,7 +21,10 @@ app.use((req, res, next) => {
     res.setHeader("Access-Control-Allow-Origin", origin);
     res.setHeader("Vary", "Origin");
     res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-    res.setHeader("Access-Control-Allow-Headers", "Content-Type, x-admin-key");
+    res.setHeader(
+      "Access-Control-Allow-Headers",
+      "Content-Type, x-admin-key"
+    );
   }
 
   if (req.method === "OPTIONS") {
@@ -34,19 +37,22 @@ app.use((req, res, next) => {
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
+// HASH YA VOCHA
 function hashVoucher(code) {
-  return crypto.createHash("sha256")
+  return crypto
+    .createHash("sha256")
     .update(code.trim().toUpperCase())
     .digest("hex");
 }
 
-// LOGS ZA UHAKIKI
+// LOG ZA UHAKIKI WA VOCHA
 app.use("/api/voucher/validate", (req, res, next) => {
   console.log("VOUCHER VALIDATION REQUEST:", {
     method: req.method,
     bodyReceived: Boolean(req.body),
     voucherReceived: Boolean(req.body?.voucher)
   });
+
   next();
 });
 
@@ -114,7 +120,8 @@ app.post("/api/vouchers/create", async (req, res) => {
   }
 
   try {
-    const code = crypto.randomBytes(5)
+    const code = crypto
+      .randomBytes(5)
       .toString("hex")
       .toUpperCase();
 
@@ -140,7 +147,7 @@ app.post("/api/vouchers/create", async (req, res) => {
   }
 });
 
-// VALIDATE AND REDEEM VOUCHER ONCE
+// VALIDATE AND REDEEM VOUCHER
 app.post("/api/voucher/validate", async (req, res) => {
   const code = String(req.body?.voucher || "").trim();
 
@@ -152,8 +159,6 @@ app.post("/api/voucher/validate", async (req, res) => {
   }
 
   try {
-    // UPDATE moja inazuia vocha kutumika mara mbili,
-    // hata maombi mawili yakifika kwa wakati mmoja.
     const result = await pool.query(
       `UPDATE vouchers
        SET status = 'used',
@@ -195,13 +200,18 @@ app.post("/api/voucher/validate", async (req, res) => {
 
 // OMADA PORTAL
 app.get("/portal", (req, res) => {
-  console.log("Omada Portal Request:", {
-    clientMacReceived: Boolean(req.query.clientMac),
-    clientIpReceived: Boolean(req.query.clientIp),
-    apMacReceived: Boolean(req.query.apMac),
-    ssidNameReceived: Boolean(req.query.ssidName),
-    siteReceived: Boolean(req.query.site)
-  });
+  const portalData = {
+    clientMac: req.query.clientMac || null,
+    clientIp: req.query.clientIp || null,
+    apMac: req.query.apMac || null,
+    ssidName: req.query.ssidName || null,
+    site: req.query.site || null,
+    radioId: req.query.radioId || null,
+    time: req.query.t || null,
+    redirectUrl: req.query.redirectUrl || null
+  };
+
+  console.log("OMADA PORTAL CLIENT DETAILS:", portalData);
 
   res.sendFile(
     path.join(__dirname, "public", "index.html")
