@@ -1,4 +1,3 @@
-
 const express = require("express");
 const path = require("path");
 const crypto = require("crypto");
@@ -7,6 +6,7 @@ const { Pool } = require("pg");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// DATABASE
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: process.env.DATABASE_URL
@@ -14,7 +14,7 @@ const pool = new Pool({
     : false
 });
 
-// CORS - kuruhusu Hoppscotch
+// CORS - Hoppscotch
 app.use((req, res, next) => {
   const origin = req.headers.origin;
 
@@ -38,16 +38,29 @@ app.use((req, res, next) => {
   next();
 });
 
+// KUSOMA JSON
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
+// KUFICHA VOCHA KWA HASH
 function hashVoucher(code) {
   return crypto.createHash("sha256")
     .update(code.trim().toUpperCase())
     .digest("hex");
 }
 
-// Kuandaa database
+// UCHUNGUZI WA MAOMBI YA VOCHA
+app.use("/api/voucher/validate", (req, res, next) => {
+  console.log("VOUCHER VALIDATION REQUEST:", {
+    method: req.method,
+    bodyReceived: Boolean(req.body),
+    voucherReceived: Boolean(req.body?.voucher)
+  });
+
+  next();
+});
+
+// KUANDAA DATABASE
 async function initializeDatabase() {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS vouchers (
@@ -63,21 +76,23 @@ async function initializeDatabase() {
   console.log("ONLINE PORTAL database ready.");
 }
 
-// Ukurasa wa mwanzo
+// UKURASA WA MWANZO
 app.get("/", (req, res) => {
   res.send("ONLINE PORTAL Backend is running.");
 });
 
-// Kuhakiki database
+// KUHAKIKI DATABASE
 app.get("/health", async (req, res) => {
   try {
     await pool.query("SELECT 1");
+
     res.json({
       status: "OK",
       database: "connected"
     });
   } catch (err) {
     console.error("Health error:", err);
+
     res.status(500).json({
       status: "ERROR",
       database: "disconnected"
@@ -85,12 +100,14 @@ app.get("/health", async (req, res) => {
   }
 });
 
-// Kutengeneza vocha kupitia admin
+// KUTENGENEZA VOCHA
 app.post("/api/vouchers/create", async (req, res) => {
   const suppliedKey = req.headers["x-admin-key"];
   const adminKey = process.env.ADMIN_API_KEY;
 
   if (!adminKey || !suppliedKey || suppliedKey !== adminKey) {
+    console.log("Voucher creation rejected: Unauthorized");
+
     return res.status(401).json({
       error: "Unauthorized"
     });
@@ -114,10 +131,13 @@ app.post("/api/vouchers/create", async (req, res) => {
       .toUpperCase();
 
     await pool.query(
-      `INSERT INTO vouchers (code_hash, duration_minutes)
+      `INSERT INTO vouchers
+       (code_hash, duration_minutes)
        VALUES ($1, $2)`,
       [hashVoucher(code), duration]
     );
+
+    console.log("Voucher created successfully.");
 
     res.json({
       success: true,
@@ -133,11 +153,13 @@ app.post("/api/vouchers/create", async (req, res) => {
   }
 });
 
-// Kuhakiki vocha
+// KUHAKIKI VOCHA
 app.post("/api/voucher/validate", async (req, res) => {
-  const code = String(req.body.voucher || "").trim();
+  const code = String(req.body?.voucher || "").trim();
 
   if (!code) {
+    console.log("Voucher validation failed: Empty voucher");
+
     return res.status(400).json({
       valid: false,
       message: "Weka vocha."
@@ -146,34 +168,41 @@ app.post("/api/voucher/validate", async (req, res) => {
 
   try {
     const result = await pool.query(
-      `SELECT duration_minutes FROM vouchers
-       WHERE code_hash = $1 AND status = 'active'`,
+      `SELECT duration_minutes
+       FROM vouchers
+       WHERE code_hash = $1
+       AND status = 'active'`,
       [hashVoucher(code)]
     );
 
     if (result.rows.length === 0) {
+      console.log("Voucher validation failed: Invalid or inactive");
+
       return res.status(400).json({
         valid: false,
         message: "Vocha si sahihi au imeshatumika."
       });
     }
 
-    res.json({
+    console.log("Voucher validation successful.");
+
+    return res.json({
       valid: true,
       duration_minutes: result.rows[0].duration_minutes,
       message: "Vocha imethibitishwa."
     });
+
   } catch (err) {
     console.error("Voucher validation error:", err);
 
-    res.status(500).json({
+    return res.status(500).json({
       valid: false,
       message: "Hitilafu ya mfumo."
     });
   }
 });
 
-// Omada External Portal
+// OMADA EXTERNAL PORTAL
 app.get("/portal", (req, res) => {
   console.log("Omada Portal Request:", {
     clientMacReceived: Boolean(req.query.clientMac),
@@ -188,7 +217,7 @@ app.get("/portal", (req, res) => {
   );
 });
 
-// Kuanzisha server
+// KUANZISHA SERVER
 initializeDatabase()
   .then(() => {
     app.listen(PORT, () => {
