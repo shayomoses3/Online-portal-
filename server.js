@@ -6,7 +6,6 @@ const { Pool } = require("pg");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// DATABASE
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: process.env.DATABASE_URL
@@ -14,21 +13,15 @@ const pool = new Pool({
     : false
 });
 
-// CORS - Hoppscotch
+// CORS
 app.use((req, res, next) => {
   const origin = req.headers.origin;
 
   if (origin === "https://hoppscotch.io") {
     res.setHeader("Access-Control-Allow-Origin", origin);
     res.setHeader("Vary", "Origin");
-    res.setHeader(
-      "Access-Control-Allow-Methods",
-      "GET, POST, OPTIONS"
-    );
-    res.setHeader(
-      "Access-Control-Allow-Headers",
-      "Content-Type, x-admin-key"
-    );
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type, x-admin-key");
   }
 
   if (req.method === "OPTIONS") {
@@ -38,29 +31,26 @@ app.use((req, res, next) => {
   next();
 });
 
-// KUSOMA JSON
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
-// KUFICHA VOCHA KWA HASH
 function hashVoucher(code) {
   return crypto.createHash("sha256")
     .update(code.trim().toUpperCase())
     .digest("hex");
 }
 
-// UCHUNGUZI WA MAOMBI YA VOCHA
+// LOGS ZA UHAKIKI
 app.use("/api/voucher/validate", (req, res, next) => {
   console.log("VOUCHER VALIDATION REQUEST:", {
     method: req.method,
     bodyReceived: Boolean(req.body),
     voucherReceived: Boolean(req.body?.voucher)
   });
-
   next();
 });
 
-// KUANDAA DATABASE
+// DATABASE
 async function initializeDatabase() {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS vouchers (
@@ -76,12 +66,12 @@ async function initializeDatabase() {
   console.log("ONLINE PORTAL database ready.");
 }
 
-// UKURASA WA MWANZO
+// HOME
 app.get("/", (req, res) => {
   res.send("ONLINE PORTAL Backend is running.");
 });
 
-// KUHAKIKI DATABASE
+// HEALTH
 app.get("/health", async (req, res) => {
   try {
     await pool.query("SELECT 1");
@@ -100,14 +90,12 @@ app.get("/health", async (req, res) => {
   }
 });
 
-// KUTENGENEZA VOCHA
+// CREATE VOUCHER
 app.post("/api/vouchers/create", async (req, res) => {
   const suppliedKey = req.headers["x-admin-key"];
   const adminKey = process.env.ADMIN_API_KEY;
 
   if (!adminKey || !suppliedKey || suppliedKey !== adminKey) {
-    console.log("Voucher creation rejected: Unauthorized");
-
     return res.status(401).json({
       error: "Unauthorized"
     });
@@ -131,8 +119,7 @@ app.post("/api/vouchers/create", async (req, res) => {
       .toUpperCase();
 
     await pool.query(
-      `INSERT INTO vouchers
-       (code_hash, duration_minutes)
+      `INSERT INTO vouchers (code_hash, duration_minutes)
        VALUES ($1, $2)`,
       [hashVoucher(code), duration]
     );
@@ -153,13 +140,11 @@ app.post("/api/vouchers/create", async (req, res) => {
   }
 });
 
-// KUHAKIKI VOCHA
+// VALIDATE AND REDEEM VOUCHER ONCE
 app.post("/api/voucher/validate", async (req, res) => {
   const code = String(req.body?.voucher || "").trim();
 
   if (!code) {
-    console.log("Voucher validation failed: Empty voucher");
-
     return res.status(400).json({
       valid: false,
       message: "Weka vocha."
@@ -167,16 +152,20 @@ app.post("/api/voucher/validate", async (req, res) => {
   }
 
   try {
+    // UPDATE moja inazuia vocha kutumika mara mbili,
+    // hata maombi mawili yakifika kwa wakati mmoja.
     const result = await pool.query(
-      `SELECT duration_minutes
-       FROM vouchers
+      `UPDATE vouchers
+       SET status = 'used',
+           redeemed_at = NOW()
        WHERE code_hash = $1
-       AND status = 'active'`,
+         AND status = 'active'
+       RETURNING duration_minutes`,
       [hashVoucher(code)]
     );
 
     if (result.rows.length === 0) {
-      console.log("Voucher validation failed: Invalid or inactive");
+      console.log("Voucher rejected: Invalid or already used.");
 
       return res.status(400).json({
         valid: false,
@@ -184,12 +173,14 @@ app.post("/api/voucher/validate", async (req, res) => {
       });
     }
 
-    console.log("Voucher validation successful.");
+    const duration = result.rows[0].duration_minutes;
+
+    console.log("Voucher redeemed successfully.");
 
     return res.json({
       valid: true,
-      duration_minutes: result.rows[0].duration_minutes,
-      message: "Vocha imethibitishwa."
+      duration_minutes: duration,
+      message: "Vocha imethibitishwa na imetumika."
     });
 
   } catch (err) {
@@ -202,7 +193,7 @@ app.post("/api/voucher/validate", async (req, res) => {
   }
 });
 
-// OMADA EXTERNAL PORTAL
+// OMADA PORTAL
 app.get("/portal", (req, res) => {
   console.log("Omada Portal Request:", {
     clientMacReceived: Boolean(req.query.clientMac),
@@ -217,7 +208,7 @@ app.get("/portal", (req, res) => {
   );
 });
 
-// KUANZISHA SERVER
+// START SERVER
 initializeDatabase()
   .then(() => {
     app.listen(PORT, () => {
